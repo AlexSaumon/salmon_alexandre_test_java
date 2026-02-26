@@ -7,7 +7,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class InteractiveShell {
-
+    /**
+     * interface console appellant Parking service
+     * */
     private static final Logger logger = LogManager.getLogger("InteractiveShell");
 
     public static void loadInterface(){

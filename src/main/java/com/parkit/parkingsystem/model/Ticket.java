@@ -1,3 +1,5 @@
+//structure les données
+
 package com.parkit.parkingsystem.model;
 
 import java.util.Calendar;

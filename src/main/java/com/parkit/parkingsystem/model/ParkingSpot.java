@@ -1,9 +1,11 @@
+//structure les données
+
 package com.parkit.parkingsystem.model;
 
 import com.parkit.parkingsystem.constants.ParkingType;
 
 public class ParkingSpot {
-    private int number;
+    private int number; //Numéro de place
     private ParkingType parkingType;
     private boolean isAvailable;
 
@@ -44,6 +46,8 @@ public class ParkingSpot {
         ParkingSpot that = (ParkingSpot) o;
         return number == that.number;
     }
+
+    //check si deux places sont identiques
 
     @Override
     public int hashCode() {

@@ -1,3 +1,5 @@
+//Communique avec la databse
+
 package com.parkit.parkingsystem.dao;
 
 import com.parkit.parkingsystem.config.DataBaseConfig;
@@ -20,6 +22,7 @@ public class TicketDAO {
     public DataBaseConfig dataBaseConfig = new DataBaseConfig();
 
     public boolean saveTicket(Ticket ticket){
+        //création de ticket dans DB
         Connection con = null;
         try {
             con = dataBaseConfig.getConnection();
@@ -37,10 +40,12 @@ public class TicketDAO {
         }finally {
             dataBaseConfig.closeConnection(con);
             return false;
+            //c'est bizarre ça /!\ à checker
         }
     }
 
     public Ticket getTicket(String vehicleRegNumber) {
+        //convertie en java obj
         Connection con = null;
         Ticket ticket = null;
         try {

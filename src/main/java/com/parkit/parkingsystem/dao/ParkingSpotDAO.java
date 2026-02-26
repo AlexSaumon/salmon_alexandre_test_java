@@ -1,3 +1,5 @@
+//Communique avec la databse
+
 package com.parkit.parkingsystem.dao;
 
 import com.parkit.parkingsystem.config.DataBaseConfig;
@@ -12,6 +14,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
 public class ParkingSpotDAO {
+
+    //gère la table des places
     private static final Logger logger = LogManager.getLogger("ParkingSpotDAO");
 
     public DataBaseConfig dataBaseConfig = new DataBaseConfig();
@@ -21,8 +25,8 @@ public class ParkingSpotDAO {
         int result=-1;
         try {
             con = dataBaseConfig.getConnection();
-            PreparedStatement ps = con.prepareStatement(DBConstants.GET_NEXT_PARKING_SPOT);
-            ps.setString(1, parkingType.toString());
+            PreparedStatement ps = con.prepareStatement(DBConstants.GET_NEXT_PARKING_SPOT); //SQL request
+            ps.setString(1, parkingType.toString()); //injectipn type de véhicule
             ResultSet rs = ps.executeQuery();
             if(rs.next()){
                 result = rs.getInt(1);;
@@ -35,6 +39,7 @@ public class ParkingSpotDAO {
             dataBaseConfig.closeConnection(con);
         }
         return result;
+        //cheche le prochain numéroee de place selon le véhicule
     }
 
     public boolean updateParking(ParkingSpot parkingSpot){

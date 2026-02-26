@@ -4,17 +4,31 @@ import com.parkit.parkingsystem.constants.Fare;
 import com.parkit.parkingsystem.model.Ticket;
 
 public class FareCalculatorService {
+    /**
+     * logique métier prix
+     * */
 
     public void calculateFare(Ticket ticket){
+
+        /** calcul de prix */
+
         if( (ticket.getOutTime() == null) || (ticket.getOutTime().before(ticket.getInTime())) ){
             throw new IllegalArgumentException("Out time provided is incorrect:"+ticket.getOutTime().toString());
         }
 
-        int inHour = ticket.getInTime().getHours();
-        int outHour = ticket.getOutTime().getHours();
+        /** vérification date  > entrée sortie*/
 
-        //TODO: Some tests are failing here. Need to check if this logic is correct
-        int duration = outHour - inHour;
+        long diff = ticket.getOutTime().getTime() - ticket.getInTime().getTime();
+
+        double duration = diff / (1000.0 * 60 * 60); // durée en heures (décimales)
+
+        if (duration <= 0.5) {
+            ticket.setPrice(0);
+            return;
+        }
+
+        /** calcule durée
+         * calcule pas les minutes */
 
         switch (ticket.getParkingSpot().getParkingType()){
             case CAR: {
@@ -26,6 +40,8 @@ public class FareCalculatorService {
                 break;
             }
             default: throw new IllegalArgumentException("Unkown Parking Type");
+
+                /** Selon le véhicule */
         }
     }
 }

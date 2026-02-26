@@ -12,7 +12,9 @@ import org.apache.logging.log4j.Logger;
 import java.util.Date;
 
 public class ParkingService {
-
+    /**
+     * Coordonne l'User, la database, le calcul
+     * */
     private static final Logger logger = LogManager.getLogger("ParkingService");
 
     private static FareCalculatorService fareCalculatorService = new FareCalculatorService();
@@ -28,14 +30,19 @@ public class ParkingService {
     }
 
     public void processIncomingVehicle() {
+        /** Entrée béhicule*/
         try{
             ParkingSpot parkingSpot = getNextParkingNumberIfAvailable();
+            /** trouve une place */
             if(parkingSpot !=null && parkingSpot.getId() > 0){
                 String vehicleRegNumber = getVehichleRegNumber();
+                /** Demande la plaque */
                 parkingSpot.setAvailable(false);
-                parkingSpotDAO.updateParking(parkingSpot);//allot this parking space and mark it's availability as false
+                parkingSpotDAO.updateParking(parkingSpot);//allot this parking space and mark
+                // it's availability as false and update DAO (database)
 
                 Date inTime = new Date();
+                // date d'entrée
                 Ticket ticket = new Ticket();
                 //ID, PARKING_NUMBER, VEHICLE_REG_NUMBER, PRICE, IN_TIME, OUT_TIME)
                 //ticket.setId(ticketID);
@@ -45,6 +52,7 @@ public class ParkingService {
                 ticket.setInTime(inTime);
                 ticket.setOutTime(null);
                 ticketDAO.saveTicket(ticket);
+                // sauvagarde la ticket
                 System.out.println("Generated Ticket and saved in DB");
                 System.out.println("Please park your vehicle in spot number:"+parkingSpot.getId());
                 System.out.println("Recorded in-time for vehicle number:"+vehicleRegNumber+" is:"+inTime);
@@ -70,12 +78,14 @@ public class ParkingService {
             }else{
                 throw new Exception("Error fetching parking number from DB. Parking slots might be full");
             }
+            // demande à la base une place libre selon le véhicule
         }catch(IllegalArgumentException ie){
             logger.error("Error parsing user input for type of vehicle", ie);
         }catch(Exception e){
             logger.error("Error fetching next available parking slot", e);
         }
         return parkingSpot;
+        //retourne l'objet
     }
 
     private ParkingType getVehichleType(){
@@ -100,14 +110,19 @@ public class ParkingService {
     public void processExitingVehicle() {
         try{
             String vehicleRegNumber = getVehichleRegNumber();
+            //demande la plaque
             Ticket ticket = ticketDAO.getTicket(vehicleRegNumber);
+            // récupère le ticket
             Date outTime = new Date();
+            //met une heure de sortie
             ticket.setOutTime(outTime);
             fareCalculatorService.calculateFare(ticket);
+            //lance le calcule de prix depuis FareCalculatorSaervice
             if(ticketDAO.updateTicket(ticket)) {
                 ParkingSpot parkingSpot = ticket.getParkingSpot();
                 parkingSpot.setAvailable(true);
                 parkingSpotDAO.updateParking(parkingSpot);
+                //libère la place
                 System.out.println("Please pay the parking fare:" + ticket.getPrice());
                 System.out.println("Recorded out-time for vehicle number:" + ticket.getVehicleRegNumber() + " is:" + outTime);
             }else{

@@ -8,7 +8,7 @@ public class FareCalculatorService {
      * logique métier prix
      * */
 
-    public void calculateFare(Ticket ticket){
+    public void calculateFare(Ticket ticket, boolean isRecurring){
 
         /** calcul de prix */
 
@@ -27,8 +27,8 @@ public class FareCalculatorService {
             return;
         }
 
-        /** calcule durée
-         * calcule pas les minutes */
+
+
 
         switch (ticket.getParkingSpot().getParkingType()){
             case CAR: {
@@ -43,5 +43,12 @@ public class FareCalculatorService {
 
                 /** Selon le véhicule */
         }
+        if (isRecurring && ticket.getPrice() > 0) {
+            double discountedPrice = ticket.getPrice() * 0.95;
+            ticket.setPrice(discountedPrice);
+        }
+
+
     }
+
 }

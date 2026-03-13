@@ -1,5 +1,6 @@
 package com.parkit.parkingsystem.service;
 
+import com.parkit.parkingsystem.constants.DBConstants;
 import com.parkit.parkingsystem.constants.ParkingType;
 import com.parkit.parkingsystem.dao.ParkingSpotDAO;
 import com.parkit.parkingsystem.dao.TicketDAO;
@@ -9,6 +10,9 @@ import com.parkit.parkingsystem.util.InputReaderUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.Date;
 
 public class ParkingService {
@@ -107,28 +111,42 @@ public class ParkingService {
         }
     }
 
+    public boolean isRecurringUser(String vehicleRegNumber) {
+
+        try {
+            return ticketDAO.isRecurringUser(vehicleRegNumber);
+
+        } catch (Exception e) {
+            logger.error("Error checking recurring user", e);
+            return false;
+        }
+    }
+
     public void processExitingVehicle() {
-        try{
+
+        try {
+
             String vehicleRegNumber = getVehichleRegNumber();
-            //demande la plaque
+
             Ticket ticket = ticketDAO.getTicket(vehicleRegNumber);
-            // récupère le ticket
+
             Date outTime = new Date();
-            //met une heure de sortie
             ticket.setOutTime(outTime);
-            fareCalculatorService.calculateFare(ticket);
-            //lance le calcule de prix depuis FareCalculatorSaervice
+
+            boolean isRecurring = isRecurringUser(vehicleRegNumber);
+
+            fareCalculatorService.calculateFare(ticket, isRecurring);
+
             if(ticketDAO.updateTicket(ticket)) {
+
                 ParkingSpot parkingSpot = ticket.getParkingSpot();
                 parkingSpot.setAvailable(true);
                 parkingSpotDAO.updateParking(parkingSpot);
-                //libère la place
+
                 System.out.println("Please pay the parking fare:" + ticket.getPrice());
-                System.out.println("Recorded out-time for vehicle number:" + ticket.getVehicleRegNumber() + " is:" + outTime);
-            }else{
-                System.out.println("Unable to update ticket information. Error occurred");
             }
-        }catch(Exception e){
+
+        } catch(Exception e){
             logger.error("Unable to process exiting vehicle",e);
         }
     }

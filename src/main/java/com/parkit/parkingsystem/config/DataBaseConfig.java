@@ -1,19 +1,39 @@
 package com.parkit.parkingsystem.config;
 
+import lombok.Value;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.sql.*;
+import java.io.InputStream;
+import java.util.Properties;
 
 public class DataBaseConfig {
 
     private static final Logger logger = LogManager.getLogger("DataBaseConfig");
+    private static String url;
+    private static String username;
+    private static String password;
+    static {
+        try (InputStream is = DataBaseConfig.class
+                .getClassLoader()
+                .getResourceAsStream("application.properties")) {
 
+            Properties props = new Properties();
+            props.load(is);
+
+            url = props.getProperty("datasource.url");
+            username = props.getProperty("datasource.username");
+            password = props.getProperty("datasource.password");
+
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to load database properties", e);
+        }
+    }
     public Connection getConnection() throws ClassNotFoundException, SQLException {
         logger.info("Create DB connection");
         Class.forName("com.mysql.cj.jdbc.Driver");
-        return DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/prod","root","rootroot");
+        return DriverManager.getConnection(url, username, password);
     }
 
     public void closeConnection(Connection con){

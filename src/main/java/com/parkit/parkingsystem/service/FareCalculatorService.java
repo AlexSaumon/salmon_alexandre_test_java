@@ -27,9 +27,6 @@ public class FareCalculatorService {
             return;
         }
 
-
-
-
         switch (ticket.getParkingSpot().getParkingType()){
             case CAR: {
                 ticket.setPrice(duration * Fare.CAR_RATE_PER_HOUR);
@@ -47,8 +44,5 @@ public class FareCalculatorService {
             double discountedPrice = ticket.getPrice() * 0.95;
             ticket.setPrice(discountedPrice);
         }
-
-
     }
-
 }

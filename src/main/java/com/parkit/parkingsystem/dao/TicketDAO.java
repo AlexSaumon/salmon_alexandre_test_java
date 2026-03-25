@@ -1,5 +1,3 @@
-//Communique avec la databse
-
 package com.parkit.parkingsystem.dao;
 
 import com.parkit.parkingsystem.config.DataBaseConfig;
@@ -20,8 +18,6 @@ public class TicketDAO {
 
     public DataBaseConfig dataBaseConfig = new DataBaseConfig();
 
-
-
     public boolean saveTicket(Ticket ticket){
         //création de ticket dans DB
         Connection con = null;
@@ -41,7 +37,6 @@ public class TicketDAO {
         }finally {
             dataBaseConfig.closeConnection(con);
 
-            //c'est bizarre ça /!\ à checker
         }
         return false;
     }
@@ -106,6 +101,7 @@ public class TicketDAO {
                 ticket.setPrice(rs.getDouble(3));
                 ticket.setInTime(rs.getTimestamp(4));
                 ticket.setOutTime(rs.getTimestamp(5));
+                tickets.add(ticket);
             }
             dataBaseConfig.closeResultSet(rs);
             dataBaseConfig.closePreparedStatement(ps);
@@ -116,8 +112,6 @@ public class TicketDAO {
             return tickets;
         }
     }
-
-
 
     public boolean updateTicket(Ticket ticket) {
         Connection con = null;

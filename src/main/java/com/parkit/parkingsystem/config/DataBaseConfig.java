@@ -29,6 +29,7 @@ public class DataBaseConfig {
             throw new RuntimeException("Failed to load database properties", e);
         }
     }
+
     public Connection getConnection() throws ClassNotFoundException, SQLException {
         logger.info("Create DB connection");
         Class.forName("com.mysql.cj.jdbc.Driver");

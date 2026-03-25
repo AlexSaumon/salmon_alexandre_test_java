@@ -86,7 +86,6 @@ public class ParkingDataBaseIT {
         assertEquals("ABCDEF", ticket.getVehicleRegNumber());
         assertNotNull(ticket.getOutTime());
         System.out.println(ticket.getOutTime());
-
     }
 
     @Test
@@ -108,10 +107,5 @@ public class ParkingDataBaseIT {
         parkingService.processIncomingVehicle();
 
         Ticket newTicket = ticketDAO.getTicket("ABCDEF");
-
-
     }
-
-
-
 }

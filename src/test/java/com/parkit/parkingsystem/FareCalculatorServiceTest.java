@@ -157,17 +157,13 @@ public class FareCalculatorServiceTest {
     public void calculateFareCarWithReductionParkingTime(){
         Date inTime = new Date();
         inTime.setTime(System.currentTimeMillis() - (60 * 60 * 1000));
-
         Date outTime = new Date();
-
         ParkingSpot parkingSpot = new ParkingSpot(1, ParkingType.CAR,false);
 
         ticket.setInTime(inTime);
         ticket.setOutTime(outTime);
         ticket.setParkingSpot(parkingSpot);
-
         fareCalculatorService.calculateFare(ticket, true);
-
         assertEquals(Fare.CAR_RATE_PER_HOUR * 0.95, ticket.getPrice());
     }
 
@@ -175,17 +171,13 @@ public class FareCalculatorServiceTest {
     public void calculateFareBikeWithReductionParkingTime(){
         Date inTime = new Date();
         inTime.setTime(System.currentTimeMillis() - (60 * 60 * 1000));
-
         Date outTime = new Date();
-
         ParkingSpot parkingSpot = new ParkingSpot(1, ParkingType.BIKE,false);
 
         ticket.setInTime(inTime);
         ticket.setOutTime(outTime);
         ticket.setParkingSpot(parkingSpot);
-
         fareCalculatorService.calculateFare(ticket, true);
-
         assertEquals(Fare.BIKE_RATE_PER_HOUR* 0.95, ticket.getPrice());
     }
 

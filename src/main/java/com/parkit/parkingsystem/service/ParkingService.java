@@ -85,7 +85,6 @@ public class ParkingService {
             logger.error("Error fetching next available parking slot", e);
         }
         return parkingSpot;
-        //retourne l'objet
     }
 
     private ParkingType getVehichleType(){
@@ -121,27 +120,19 @@ public class ParkingService {
     public void processExitingVehicle() {
 
         try {
-
             String vehicleRegNumber = getVehichleRegNumber();
-
             Ticket ticket = ticketDAO.getTicket(vehicleRegNumber);
-
             Date outTime = new Date();
             ticket.setOutTime(outTime);
-
             boolean isRecurring = isRecurringUser(vehicleRegNumber);
-
             fareCalculatorService.calculateFare(ticket, isRecurring);
 
             if(ticketDAO.updateTicket(ticket)) {
-
                 ParkingSpot parkingSpot = ticket.getParkingSpot();
                 parkingSpot.setAvailable(true);
                 parkingSpotDAO.updateParking(parkingSpot);
-
                 System.out.println("Please pay the parking fare:" + ticket.getPrice());
             }
-
         } catch(Exception e){
             logger.error("Unable to process exiting vehicle",e);
         }

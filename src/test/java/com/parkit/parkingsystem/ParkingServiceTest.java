@@ -58,7 +58,6 @@ public class ParkingServiceTest {
 
         when(inputReaderUtil.readSelection()).thenReturn(1);
         when(inputReaderUtil.readVehicleRegistrationNumber()).thenReturn("ABCDEF");
-
         when(parkingSpotDAO.getNextAvailableSlot(any())).thenReturn(1);
 
         parkingService.processIncomingVehicle();

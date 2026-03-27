@@ -4,9 +4,6 @@ import com.parkit.parkingsystem.constants.Fare;
 import com.parkit.parkingsystem.model.Ticket;
 
 public class FareCalculatorService {
-    /**
-     * logique métier prix
-     * */
 
     public void calculateFare(Ticket ticket, boolean isRecurring){
 

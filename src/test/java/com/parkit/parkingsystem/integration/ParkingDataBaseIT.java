@@ -24,6 +24,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 public class ParkingDataBaseIT {
 
+
     private static final DataBaseTestConfig dataBaseTestConfig = new DataBaseTestConfig();
     private static ParkingSpotDAO parkingSpotDAO;
     private static TicketDAO ticketDAO;
@@ -32,6 +33,7 @@ public class ParkingDataBaseIT {
 
     @Mock
     private static InputReaderUtil inputReaderUtil;
+
 
     @BeforeAll
     public static void setUp() throws Exception{
@@ -80,32 +82,35 @@ public class ParkingDataBaseIT {
 
         ParkingService parkingService = new ParkingService(inputReaderUtil, parkingSpotDAO, ticketDAO);
 
+        Ticket ticket = ticketDAO.getTicket("ABCDEF");
+        ticket.setInTime(new Date(System.currentTimeMillis() - 60 * 60 * 1000)); // -1h
+        ticketDAO.updateTicket(ticket);
+
         parkingService.processExitingVehicle();
 
-        Ticket ticket = ticketDAO.getTicket("ABCDEF");
-        assertEquals("ABCDEF", ticket.getVehicleRegNumber());
-        assertNotNull(ticket.getOutTime());
-        System.out.println(ticket.getOutTime());
+        Ticket updatedTicket = ticketDAO.getTicket("ABCDEF");
+
+        assertEquals("ABCDEF", updatedTicket.getVehicleRegNumber());
+        assertNotNull(updatedTicket.getOutTime());
     }
 
     @Test
     public void testParkingLotExitRecurringUser() throws Exception {
 
+        testParkingACar();
+        testParkingACar(); //
+
         ParkingService parkingService = new ParkingService(inputReaderUtil, parkingSpotDAO, ticketDAO);
 
-        // Première visite
-        parkingService.processIncomingVehicle();
-
         Ticket ticket = ticketDAO.getTicket("ABCDEF");
+        ticket.setInTime(new Date(System.currentTimeMillis() - 60 * 60 * 1000));
         ticket.setOutTime(new Date());
-        ticket.setPrice(1.5);
         ticketDAO.updateTicket(ticket);
 
-        parkingSpotDAO.updateParking(new ParkingSpot(ticket.getParkingSpot().getId(), ParkingType.CAR, true));
+        parkingService.processExitingVehicle();
 
-        // Deuxième visite (utilisateur récurrent)
-        parkingService.processIncomingVehicle();
+        Ticket updatedTicket = ticketDAO.getTicket("ABCDEF");
 
-        Ticket newTicket = ticketDAO.getTicket("ABCDEF");
+        assertEquals("ABCDEF", updatedTicket.getVehicleRegNumber());
     }
 }

@@ -37,7 +37,7 @@ public class FareCalculatorService {
 
                 /** Selon le véhicule */
         }
-        if (isRecurring && ticket.getPrice() > 0) {
+        if (isRecurring) {
             double discountedPrice = ticket.getPrice() * 0.95;
             ticket.setPrice(discountedPrice);
         }

@@ -1,5 +1,6 @@
 package com.parkit.parkingsystem.integration;
 
+import com.parkit.parkingsystem.config.DataBaseConfig;
 import com.parkit.parkingsystem.constants.ParkingType;
 import com.parkit.parkingsystem.dao.ParkingSpotDAO;
 import com.parkit.parkingsystem.dao.TicketDAO;
@@ -9,6 +10,10 @@ import com.parkit.parkingsystem.model.ParkingSpot;
 import com.parkit.parkingsystem.model.Ticket;
 import com.parkit.parkingsystem.service.ParkingService;
 import com.parkit.parkingsystem.util.InputReaderUtil;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.Date;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -29,6 +34,10 @@ public class ParkingDataBaseIT {
     private static ParkingSpotDAO parkingSpotDAO;
     private static TicketDAO ticketDAO;
     private static DataBasePrepareService dataBasePrepareService;
+    private DataBaseConfig dataBaseConfig;
+    private Connection connection;
+    private PreparedStatement preparedStatement;
+    private ResultSet resultSet;
 
 
     @Mock
@@ -95,22 +104,28 @@ public class ParkingDataBaseIT {
     }
 
     @Test
-    public void testParkingLotExitRecurringUser() throws Exception {
-
-        testParkingACar();
-        testParkingACar(); //
+    public void testParkingLotExitRecurringUser() {
 
         ParkingService parkingService = new ParkingService(inputReaderUtil, parkingSpotDAO, ticketDAO);
 
-        Ticket ticket = ticketDAO.getTicket("ABCDEF");
-        ticket.setInTime(new Date(System.currentTimeMillis() - 60 * 60 * 1000));
-        ticket.setOutTime(new Date());
-        ticketDAO.updateTicket(ticket);
+        parkingService.processIncomingVehicle();
 
-        parkingService.processExitingVehicle();
+        Ticket ticket1 = ticketDAO.getTicket("ABCDEF");
 
-        Ticket updatedTicket = ticketDAO.getTicket("ABCDEF");
+        ticket1.setInTime(new Date(System.currentTimeMillis() - 60 * 60 * 1000));
+        ticket1.setOutTime(new Date());
+        ticketDAO.updateTicket(ticket1);
 
-        assertEquals("ABCDEF", updatedTicket.getVehicleRegNumber());
+        parkingService.processIncomingVehicle();
+
+        Ticket ticket2 = ticketDAO.getTicket("ABCDEF");
+
+        ticket2.setInTime(new Date(System.currentTimeMillis() - 60 * 60 * 1000));
+        ticket2.setOutTime(new Date());
+        ticketDAO.updateTicket(ticket2);
+
+        boolean isRecurring = parkingService.isRecurringUser("ABCDEF");
+
+        assertTrue(isRecurring);
     }
 }
